@@ -1,0 +1,61 @@
+
+
+Note: The RNA-seq data processing pipeline has moved to /hpc/group/cagpm/RNASeqResources/Software/RnaSeqProcessing
+
+Steps to run:
+
+1. Create a directory where you store pipeline output: 
+
+mkdir your_directory
+cd your_directory
+
+
+2.Copy /hpc/group/cagpm/RNASeqResources/Software/RnaSeqProcessing/writeSlurm_paired.py, 
+/hpc/group/cagpm/RNASeqResources/Software/RnaSeqProcessing/ResultsSummaryQC.py, 
+/hpc/group/cagpm/RNASeqResources/Software/RnaSeqProcessing/check_strand.sh
+
+ to your_directory
+
+3. (optional) Change the pipeline input parameters in writeSlurm_paired.py: reference paths, etc. 
+Default paths are:
+
+kallisto_index = "/datacommons/henao/RNASeqResources/References/transcriptome/kallisto_index/Ensembl/Homo_sapiens.GRCh38.cdna.all"
+rnaseq_exec = "/hpc/group/cagpm/RNASeqResources/Software/RnaSeqProcessing/Rnaseq.py"
+bowtie2_rrna_index = "/hpc/group/cagpm/RNASeqResources/References/rRNA/bowtie2_index_rRNA/"
+adapters = "/hpc/group/cagpm/RNASeqResources/UsefulFiles/adapters/TruSeq3-SE.fa" # Adapters for Trimmomatic
+bowtie2_index = "/hpc/group/cagpm/RNASeqResources/References/transcriptome/bowtie2_index/hg38/Ensembl/Homo_sapiens.GRCh38.cdna.all"
+bowtie2_ref = "/hpc/group/cagpm/RNASeqResources/References/transcriptome/ensembl/Homo_sapiens.GRCh38.cdna.all.fa"
+star_index = "/hpc/group/cagpm/RNASeqResources/References/genome/STAR_index"
+
+
+4. Create folder structure:
+
+python /hpc/group/cagpm/RNASeqResources/Software/RnaSeqProcessing/writeSlurm_paired.py -f <raw data path> -o processed --suffix-to-clip _L >slurm.txt
+
+(depending on the filenames the suffix-to-clip can be different, e.g. _S, etc.)
+
+5. Load required modules:
+
+module load Bowtie2
+module load FastQC
+module load samtools
+module load STAR
+
+if you don't have multiqc, please install it: pip install multiqc
+
+6. Run pipeline:
+
+./submit.sh slurm.txt
+
+7. Create a summary count matrix:
+
+  7.1 Determine strand:
+      - Edit check_strand.sh - test one-two of your samples
+     Then run check_strand:
+     sbatch --mem=15G check_strand.sh
+
+  7.2 Merge counts (summary matrix), pay attention on the strand!:
+     
+     python /hpc/group/cagpm/RNASeqResources/Software/RnaSeqProcessing/mergecounts.py --folder processed/  --type STAR -v -o . 
+
+There might be samples failed to process. You should identify those (if any) from failed.csv and re-run the pipeline for those samples.

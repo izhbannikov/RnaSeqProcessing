@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.venv/
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+*.bam
+*.fastq
+*.fastq.gz
+*.vcf.gz
+data/
+results/
+logs/
