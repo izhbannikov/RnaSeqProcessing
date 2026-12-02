@@ -1,4 +1,4 @@
-# A pipeline for RNA-seq and other data processing tasks (such as variant calling)
+# A pipeline for RNA-seq data processing
 
 Last updated: 2020-07-13
 
@@ -222,81 +222,3 @@ Other options
 * ```-h``` - Pring help and exit
 
 
-## Variant calling pipeline
-
-*****************
-    Description
-*****************
-
-pipeline.py - for RNA-seq and other sequencing data processing tasks
-
-Pipeline stages:
-
-QC + cleaning (FastQC + fastp) ---> alignment (BWA or bowtie2) ---> convering SAM to BAM (samtools) ---> sorting BAM file (samtools) ---> indexing sorted BAM file (samtools)
-
-*****************
-    How to use
-*****************
-
-Load modules:
-
-module load BWA/0.7.17 
-module load Bowtie2/2.3.5.1
-module load samtools/1.9
-module load FastQC/0.11.7
-
-
-###  BWA + samtools mode
-
-```
-python Projects/VariantCalling/pipeline.py \
--t varcall \
--r1 r1.fastq.gz -r2 r2.fastq.gz \
---bindex RNASeqResources/References/genome/bwa_index/hg38/ensembl/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz \
---aligner-type bwa \
--o test1 --cleanup  
-```
-
-where: 
-```Projects/VariantCalling/pipeline.py``` - path to pipeline
-```-t varcall``` - type of analysis, in this case it is variant calling
-```-r1 r1.fastq.gz, -r2 r2.fastq.gz``` - read 1, read 2
-```--bindex RNASeqResources/References/genome/bwa_index/hg38/ensembl/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz``` - path to BWA index prefix
-```--aligner-type bwa``` - bwa mode (default if not specified)
-```-o test1``` - output directory (test1 in this case)
-```--cleanup``` - clean temporary files
-
-By default, BWA is set to "mem". You can specify another algorithm by using algo flag: --algo <algorithm>. Example: --algo bwasw 
-
-For single-end reads use -r. Example:
-
-```python Projects/VariantCalling/pipeline.py -t varcall -r r1.fastq.gz --bindex RNASeqResources/References/genome/bwa_index/hg38/ensembl/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz -o test1 --cleanup```
-
-### Bowtie2 + samtools mode
-
-```python Projects/VariantCalling/pipeline.py \
--t varcall \
--r1 r1.fastq.gz -r2 r2.fastq.gz \
---bindex RNASeqResources/References/genome/bowtie2_index/hg38/ensembl/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz \
---aligner-type bowtie2 \
- -o test1 \
---cleanup
-```
-
-where:
-```--bindex RNASeqResources/References/genome/bowtie2_index/hg38/ensembl/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz``` - path to bowtie2 index prefix
-```--aligner-type bowtie2``` - specifies bowtie2 mode
-
-By default, bowtie2 set to very-sensitive-local. You can specify other type of alignment by alternating bowalgo flag: --bowalgo <alignment type>. Example: --bowalgo very-sensitive
-
-
-### Output
-
-Output files are located in the output folder specified by -o:
-
-- sample.sorted.bam - sorted BAM file (command "samtools sort")
-- sample.sorted.bai - index for sorted BAM file (command "samtools index")
-
-
-## TODO
-* Add description of summary file.
